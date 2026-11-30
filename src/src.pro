@@ -5,13 +5,13 @@ INCLUDEPATH += . ../lib
 
 QT += dbus sql
 
-packagesExist(qt5-boostable) {
-  PKGCONFIG += qt5-boostable
+packagesExist(qt$${QT_MAJOR_VERSION}-boostable) {
+  PKGCONFIG += qt$${QT_MAJOR_VERSION}-boostable
 } else {
-  warning("qt5-boostable not available; startup times will be slower")
+  warning("qt$${QT_MAJOR_VERSION}-boostable not available; startup times will be slower")
 }
 
-LIBS += -L../lib -lnemotransferengine-qt5
+LIBS += -L../lib -lnemotransferengine-qt$${QT_MAJOR_VERSION}
 
 # generate adaptor code
 DBUS_ADAPTORS += transferengine
@@ -20,7 +20,7 @@ transferengine.header_flags = -i metatypedeclarations.h -i transferengine.h -l T
 transferengine.source_flags = -l TransferEngine -c TransferEngineAdaptor
 
 CONFIG += link_pkgconfig
-PKGCONFIG += nemonotifications-qt5
+PKGCONFIG += nemonotifications-qt$${QT_MAJOR_VERSION}
 
 # translations
 TS_FILE = $$OUT_PWD/nemo-transfer-engine.ts

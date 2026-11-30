@@ -1,14 +1,14 @@
 TEMPLATE = lib
-TARGET = nemotransferengine-qt5
+TARGET = nemotransferengine-qt$${QT_MAJOR_VERSION}
 DEPENDPATH += .
 INCLUDEPATH += .
 CONFIG += shared qt create_pc create_prl no_install_prl link_pkgconfig
 QT += dbus
-PKGCONFIG += accounts-qt5 quillmetadata-qt5
+PKGCONFIG += accounts-qt$${QT_MAJOR_VERSION} quillmetadata-qt$${QT_MAJOR_VERSION}
 
 DEFINES += SHARE_PLUGINS_PATH=\"\\\"$$[QT_INSTALL_LIBS]/nemo-transferengine/plugins/sharing\\\"\"
 
-system(qdbusxml2cpp -v -c TransferEngineInterface -p transferengineinterface.h:transferengineinterface.cpp -i metatypedeclarations.h ../dbus/org.nemo.transferengine.xml)
+system(qdbusxml2cpp -c TransferEngineInterface -p transferengineinterface.h:transferengineinterface.cpp -i metatypedeclarations.h $$PWD/../dbus/org.nemo.transferengine.xml)
 
 PUBLIC_HEADERS += \
     transferdbrecord.h \
@@ -48,26 +48,26 @@ PUBLIC_HEADERS += \
 SOURCES += \
    transferengineinterface.cpp
 
-OTHER_FILES += nemotransferengine-qt5.pc nemotransferengine-plugin-qt5.prf
+OTHER_FILES += nemotransferengine-qt$${QT_MAJOR_VERSION}.pc nemotransferengine-plugin-qt$${QT_MAJOR_VERSION}.prf
 
 HEADERS += $$PUBLIC_HEADERS
 headers.files = $$PUBLIC_HEADERS
-headers.path = $$[QT_INSTALL_PREFIX]/include/TransferEngine-qt5
+headers.path = $$[QT_INSTALL_PREFIX]/include/TransferEngine-qt$${QT_MAJOR_VERSION}
 
 target.path = $$[QT_INSTALL_LIBS]
 
 pkgconfigpc.path = $$[QT_INSTALL_LIBS]/pkgconfig/
-pkgconfigpc.files = nemotransferengine-qt5.pc
+pkgconfigpc.files = nemotransferengine-qt$${QT_MAJOR_VERSION}.pc
 
 prf.path = $$[QT_INSTALL_DATA]/mkspecs/features
-prf.files = nemotransferengine-plugin-qt5.prf
+prf.files = nemotransferengine-plugin-qt$${QT_MAJOR_VERSION}.prf
 
 QMAKE_PKGCONFIG_NAME = lib$$TARGET
 QMAKE_PKGCONFIG_DESCRIPTION = Nemo transfer engine library for share plugins and transfer engine API
 QMAKE_PKGCONFIG_LIBDIR = $$target.path
 QMAKE_PKGCONFIG_INCDIR = $$headers.path
 QMAKE_PKGCONFIG_DESTDIR = pkgconfig
-QMAKE_PKGCONFIG_REQUIRES = Qt5Core Qt5DBus
+QMAKE_PKGCONFIG_REQUIRES = Qt$${QT_MAJOR_VERSION}Core Qt$${QT_MAJOR_VERSION}DBus
 QMAKE_PKGCONFIG_VERSION = $$VERSION
 
 INSTALLS += target headers prf pkgconfigpc

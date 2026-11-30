@@ -23,6 +23,7 @@
  */
 
 #include "mediaitem.h"
+#include <QMap>
 #include <QtDebug>
 
 class MediaItemPrivate

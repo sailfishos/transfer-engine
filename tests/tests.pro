@@ -1,11 +1,11 @@
-PACKAGENAME = nemo-transfer-engine-qt5
+PACKAGENAME = nemo-transfer-engine-qt$${QT_MAJOR_VERSION}
 
 TEMPLATE = app
 TARGET = ut_nemo-transfer-engine
 DEPENDPATH += .
 INCLUDEPATH += . ../src ../lib
 CONFIG += link_pkgconfig
-PKGCONFIG += quillmetadata-qt5
+PKGCONFIG += quillmetadata-qt$${QT_MAJOR_VERSION}
 
 # Test files
 HEADERS += \

@@ -26,6 +26,7 @@
 #define MEDIAITEM_H
 #include <QObject>
 #include <QUrl>
+#include <QVariant>
 
 // Originally this was meant to be exposed to QML side, but not anymore.
 class MediaItemPrivate;
