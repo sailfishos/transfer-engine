@@ -24,6 +24,7 @@
  */
 
 #include <QCoreApplication>
+#include <QLocale>
 #include <QTranslator>
 #include <QtDBus/QDBusConnection>
 #include <QtDebug>

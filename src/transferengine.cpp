@@ -99,7 +99,7 @@ ClientActivityMonitor::~ClientActivityMonitor()
 void ClientActivityMonitor::newActivity(int transferId)
 {
     // Update or add a new timestamp
-    m_activityMap.insert(transferId, QDateTime::currentDateTimeUtc().toTime_t());
+    m_activityMap.insert(transferId, QDateTime::currentDateTimeUtc().toMSecsSinceEpoch() / 1000);
 }
 
 void ClientActivityMonitor::activityFinished(int transferId)
@@ -127,7 +127,7 @@ void ClientActivityMonitor::checkActivity()
     // Check if there are existing transfers which are not yet finished and
     // they've been around too long. Notify TransferEngine about these transfers.
     QList<int> ids;
-    quint32 currTime = QDateTime::currentDateTimeUtc().toTime_t();
+    quint32 currTime = QDateTime::currentDateTimeUtc().toMSecsSinceEpoch() / 1000;
     QMap<int, quint32>::const_iterator i = m_activityMap.constBegin();
     while (i != m_activityMap.constEnd()) {
         if ((currTime - i.value()) >= TRANSFER_EXPIRATION_THRESHOLD) {

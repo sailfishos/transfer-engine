@@ -3,7 +3,7 @@ QT += dbus sql
 CONFIG += qt plugin
 
 INCLUDEPATH += ../lib
-LIBS += -lnemotransferengine-qt5 -L../lib
+LIBS += -lnemotransferengine-qt$${QT_MAJOR_VERSION} -L../lib
 
 TARGET = declarativetransferengine
 QT += qml

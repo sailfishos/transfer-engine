@@ -4,7 +4,7 @@ CONFIG += plugin
 DEPENDPATH += .
 
 CONFIG += link_pkgconfig
-PKGCONFIG += nemotransferengine-qt5
+PKGCONFIG += nemotransferengine-qt$${QT_MAJOR_VERSION}
 
 # Input
 HEADERS += \
