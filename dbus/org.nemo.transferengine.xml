@@ -54,6 +54,13 @@
             <arg direction="in" type="d" name="progress"/>
         </method>
 
+        # Report downloaded bytes. A zero total means the size is unknown.
+        <method name="updateDownloadProgress">
+            <arg direction="in" type="i" name="transferId"/>
+            <arg direction="in" type="x" name="currentBytes"/>
+            <arg direction="in" type="x" name="totalBytes"/>
+        </method>
+
         # Mark specific upload or a sync as started.
         <method name="startTransfer">
             <arg direction="in" type="i" name="transferId"/>

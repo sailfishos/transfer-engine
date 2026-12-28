@@ -103,7 +103,8 @@ public:
                           const QString &fileName,
                           int transferId,
                           bool canCancel,
-                          const QUrl &localFileUrl = QUrl());
+                          const QUrl &localFileUrl = QUrl(),
+                          const QString &downloadProgress = QString());
     int uploadMediaItem(MediaItem *mediaItem,
                         MediaTransferInterface *muif,
                         const QVariantMap &userData);

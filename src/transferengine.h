@@ -78,6 +78,7 @@ public Q_SLOTS:
     void finishTransfer(int transferId, int status, const QString &reason);
 
     void updateTransferProgress(int transferId, double progress);
+    void updateDownloadProgress(int transferId, qlonglong currentBytes, qlonglong totalBytes);
 
     QList<TransferDBRecord> transfers();
 
@@ -103,6 +104,8 @@ Q_SIGNALS:
     void activeTransfersChanged();
 
 private:
+    void updateProgress(int transferId, double progress, const QString &amount);
+
     TransferEnginePrivate *d_ptr = nullptr;
     Q_DECLARE_PRIVATE(TransferEngine)
 };

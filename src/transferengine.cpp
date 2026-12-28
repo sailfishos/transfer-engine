@@ -39,6 +39,8 @@
 #include <QFileSystemWatcher>
 #include <QTimer>
 #include <QSettings>
+#include <QScopedPointer>
+#include <QLocale>
 
 #include <notification.h>
 
@@ -245,7 +247,8 @@ void TransferEnginePrivate::sendNotification(TransferEngineData::TransferType ty
                                              const QString &fileName,
                                              int transferId,
                                              bool canCancel,
-                                             const QUrl &localFileUrl)
+                                             const QUrl &localFileUrl,
+                                             const QString &downloadProgress)
 {
     if (!m_notificationsEnabled || fileName.isEmpty()) {
         return;
@@ -348,6 +351,8 @@ void TransferEnginePrivate::sendNotification(TransferEngineData::TransferType ty
                 //: Notification for ongoing upload
                 //% "File uploading"
                 body = qtTrId("transferengine-no-file-uploading");
+            } else if (!downloadProgress.isEmpty()) {
+                body = downloadProgress;
             } else {
                 //: Notification for ongoing file download
                 //% "File downloading"
@@ -356,8 +361,7 @@ void TransferEnginePrivate::sendNotification(TransferEngineData::TransferType ty
 
             summary = fileName;
 
-            if (progress > 0)
-                useProgress = true;
+            useProgress = type == TransferEngineData::Download || progress > 0;
 
             if (canCancel) {
                 // Use a constant action name instead of an auto-generated one which is different
@@ -970,6 +974,19 @@ void TransferEngine::startTransfer(int transferId)
         || status == TransferEngineData::TransferInterrupted) {
         d->m_activityMonitor->newActivity(transferId);
         DbManager::instance()->updateTransferStatus(transferId, TransferEngineData::TransferStarted);
+
+        // Downloads without a known size may report no progress until completion.
+        if (type == TransferEngineData::Download) {
+            QScopedPointer<MediaItem> item(DbManager::instance()->mediaItem(transferId));
+            if (item) {
+                // A negative progress hint requests an indeterminate bar.
+                const qreal progress = item->value(MediaItem::FileSize).toLongLong() > 0 ? 0 : -1;
+                d->sendNotification(type, TransferEngineData::TransferStarted, progress,
+                                    d->mediaFileOrResourceName(item.data()), transferId,
+                                    item->value(MediaItem::CancelSupported).toBool());
+            }
+        }
+
         emit statusChanged(transferId, TransferEngineData::TransferStarted);
         emit activeTransfersChanged();
     } else {
@@ -1111,35 +1128,103 @@ void TransferEngine::finishTransfer(int transferId, int status, const QString &r
     }
 }
 
+static QString formatDownloadSize(qlonglong bytes)
+{
+    static const char * const sizeFormats[] = {
+        //: Download size in bytes, %1 is the localised number
+        //% "%1 B"
+        QT_TRID_NOOP("transferengine-la-bytes"),
+        //: Download size in kilobytes, %1 is the localised number
+        //% "%1 kB"
+        QT_TRID_NOOP("transferengine-la-kilobytes"),
+        //: Download size in megabytes, %1 is the localised number
+        //% "%1 MB"
+        QT_TRID_NOOP("transferengine-la-megabytes"),
+        //: Download size in gigabytes, %1 is the localised number
+        //% "%1 GB"
+        QT_TRID_NOOP("transferengine-la-gigabytes"),
+        //: Download size in terabytes, %1 is the localised number
+        //% "%1 TB"
+        QT_TRID_NOOP("transferengine-la-terabytes"),
+        //: Download size in petabytes, %1 is the localised number
+        //% "%1 PB"
+        QT_TRID_NOOP("transferengine-la-petabytes"),
+        //: Download size in exabytes, %1 is the localised number
+        //% "%1 EB"
+        QT_TRID_NOOP("transferengine-la-exabytes"),
+    };
+    double size = bytes;
+    int unit = 0;
+    while (size >= 1024) {
+        size /= 1024;
+        ++unit;
+    }
+    return qtTrId(sizeFormats[unit]).arg(QLocale().toString(size, 'f', unit ? 1 : 0));
+}
+
+/*!
+    Report the downloaded \a currentBytes for \a transferId. A \a totalBytes value
+    of zero indicates that the download size is unknown.
+*/
+void TransferEngine::updateDownloadProgress(int transferId, qlonglong currentBytes, qlonglong totalBytes)
+{
+    if (currentBytes < 0 || totalBytes < 0) {
+        return;
+    }
+    QString amount;
+    if (totalBytes) {
+        //: Download progress, e.g. 4.2 MB of 12.0 MB
+        //% "%1 of %2"
+        amount = qtTrId("transferengine-no-download-progress")
+                .arg(formatDownloadSize(currentBytes), formatDownloadSize(totalBytes));
+    } else {
+        //: Download progress when the total size is unknown
+        //% "%1 downloaded"
+        amount = qtTrId("transferengine-no-downloaded").arg(formatDownloadSize(currentBytes));
+    }
+    const double progress = totalBytes ? qMin(1.0, double(currentBytes) / totalBytes) : -1.0;
+    updateProgress(transferId, progress, amount);
+}
+
 /*!
     DBus adaptor calls this method to update transfer progress of the transfer with a \a transferId and
     with a new \a progress.
 */
 void TransferEngine::updateTransferProgress(int transferId, double progress)
 {
+    updateProgress(transferId, progress, QString());
+}
+
+void TransferEngine::updateProgress(int transferId, double progress, const QString &amount)
+{
     Q_D(TransferEngine);
     d->exitSafely();
 
     TransferEngineData::TransferType type = d->transferType(transferId);
-    if (type != TransferEngineData::Download && type != TransferEngineData::Upload) {
+    const bool hasBytes = !amount.isEmpty();
+    if (type != TransferEngineData::Download && (hasBytes || type != TransferEngineData::Upload)) {
         return;
     }
 
-    MediaItem *mediaItem = DbManager::instance()->mediaItem(transferId);
+    QScopedPointer<MediaItem> mediaItem(DbManager::instance()->mediaItem(transferId));
     if (!mediaItem) {
         qCWarning(lcTransferLog) << "TransferEngine::finishTransfer: Failed to fetch MediaItem";
         return;
     }
-    QString fileName = d->mediaFileOrResourceName(mediaItem);
+    QString fileName = d->mediaFileOrResourceName(mediaItem.data());
 
-    int oldProgressPercentage = DbManager::instance()->transferProgress(transferId) * 100;
-    if (DbManager::instance()->updateProgress(transferId, progress)) {
+    // Refresh byte counts even if the percentage has not changed.
+    const bool notify = hasBytes || int(DbManager::instance()->transferProgress(transferId) * 100) != progress * 100;
+    const double storedProgress = hasBytes && progress < 0 ? 0 : progress;
+    if (DbManager::instance()->updateProgress(transferId, storedProgress)) {
         d->m_activityMonitor->newActivity(transferId);
-        emit progressChanged(transferId, progress);
+        emit progressChanged(transferId, storedProgress);
 
-        if (oldProgressPercentage != (progress * 100)) {
+        if (notify) {
             bool canCancel = mediaItem->value(MediaItem::CancelSupported).toBool();
-            d->sendNotification(type, DbManager::instance()->transferStatus(transferId), progress, fileName, transferId, canCancel);
+            d->sendNotification(type, DbManager::instance()->transferStatus(transferId),
+                                progress, fileName, transferId,
+                                canCancel, QUrl(), amount);
         }
     } else {
          qCWarning(lcTransferLog) << "TransferEngine::updateTransferProgress: Failed to update progress for " << transferId;
