@@ -227,8 +227,8 @@ void TransferEnginePrivate::recoveryCheck()
     //  interrupted
     Q_Q(TransferEngine);
     Q_FOREACH(TransferDBRecord record, records) {
-        if (record.status == TransferEngineData::TransferStarted ||
-            record.status == TransferEngineData::NotStarted) {
+        if (record.status == TransferEngineData::TransferStarted
+            || record.status == TransferEngineData::NotStarted) {
             if (DbManager::instance()->updateTransferStatus(record.transfer_id, TransferEngineData::TransferInterrupted)) {
                 emit q->statusChanged(record.transfer_id, TransferEngineData::TransferInterrupted);
                 if (record.status == TransferEngineData::TransferStarted) {
@@ -965,9 +965,9 @@ void TransferEngine::startTransfer(int transferId)
 
     TransferEngineData::TransferStatus status = DbManager::instance()->transferStatus(transferId);
     // First check if this is a new transfer
-    if (status == TransferEngineData::NotStarted ||
-        status == TransferEngineData::TransferCanceled ||
-        status == TransferEngineData::TransferInterrupted) {
+    if (status == TransferEngineData::NotStarted
+        || status == TransferEngineData::TransferCanceled
+        || status == TransferEngineData::TransferInterrupted) {
         d->m_activityMonitor->newActivity(transferId);
         DbManager::instance()->updateTransferStatus(transferId, TransferEngineData::TransferStarted);
         emit statusChanged(transferId, TransferEngineData::TransferStarted);
@@ -1025,8 +1025,8 @@ void TransferEngine::restartTransfer(int transferId)
     // Check if this is canceled or interrupted transfer
     // and make a callback call to the client. It's client's
     // responsibility to update states properly
-    if (status == TransferEngineData::TransferCanceled ||
-        status == TransferEngineData::TransferInterrupted) {
+    if (status == TransferEngineData::TransferCanceled
+        || status == TransferEngineData::TransferInterrupted) {
         DbManager::instance()->updateProgress(transferId, 0);
         d->m_activityMonitor->newActivity(transferId);
         d->callbackCall(transferId, TransferEnginePrivate::RestartCallback);
@@ -1076,9 +1076,9 @@ void TransferEngine::finishTransfer(int transferId, int status, const QString &r
     }
 
     TransferEngineData::TransferStatus transferStatus = static_cast<TransferEngineData::TransferStatus>(status);
-    if (transferStatus == TransferEngineData::TransferFinished ||
-        transferStatus == TransferEngineData::TransferCanceled ||
-        transferStatus == TransferEngineData::TransferInterrupted) {
+    if (transferStatus == TransferEngineData::TransferFinished
+        || transferStatus == TransferEngineData::TransferCanceled
+        || transferStatus == TransferEngineData::TransferInterrupted) {
         DbManager::instance()->updateTransferStatus(transferId, transferStatus);
         d->sendNotification(type, transferStatus, DbManager::instance()->transferProgress(transferId), fileName, transferId, false, localFileUrl);
 

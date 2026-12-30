@@ -39,6 +39,7 @@
 
 class SharingPluginInfo;
 class SharingPluginLoader;
+
 class SharingPluginLoaderPrivate : public QObject
 {
     Q_OBJECT

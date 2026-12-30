@@ -225,8 +225,8 @@ void MediaTransferInterface::setStatus(TransferStatus status)
     Q_D(MediaTransferInterface);
 
     // Make sure that progress is 1 if we are really finished
-    if (status == MediaTransferInterface::TransferFinished &&
-        d->m_prevProgress < 1 ) {
+    if (status == MediaTransferInterface::TransferFinished
+        && d->m_prevProgress < 1 ) {
         d->m_progress = 1;
         d->m_prevProgress = 1;
         emit progressUpdated(1);
@@ -234,8 +234,8 @@ void MediaTransferInterface::setStatus(TransferStatus status)
 
     // Make sure that progress is set to 0 if transfer is canceled or
     // interrupted
-    if (status == MediaTransferInterface::TransferCanceled ||
-        status == MediaTransferInterface::TransferInterrupted) {
+    if (status == MediaTransferInterface::TransferCanceled
+        || status == MediaTransferInterface::TransferInterrupted) {
         d->m_progress = 0;
         d->m_prevProgress = 0;
         emit progressUpdated(0);
@@ -246,7 +246,6 @@ void MediaTransferInterface::setStatus(TransferStatus status)
         d->m_status = status;
         emit statusChanged(d->m_status);
     }
-
 }
 
 /*!
@@ -276,5 +275,3 @@ void MediaTransferInterface::setProgress(qreal progress)
         d->m_prevProgress = progress;
     }
 }
-
-

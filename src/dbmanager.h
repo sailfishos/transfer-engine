@@ -24,6 +24,7 @@
 
 #ifndef DBMANAGER_H
 #define DBMANAGER_H
+
 #include <QObject>
 
 #include "transferdbrecord.h"
@@ -31,6 +32,7 @@
 
 class MediaItem;
 class DbManagerPrivate;
+
 class DbManager
 {
 public:

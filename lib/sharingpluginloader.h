@@ -31,6 +31,7 @@
 #include "sharingcontenthints.h"
 
 class SharingPluginLoaderPrivate;
+
 class SharingPluginLoader : public QObject
 {
     Q_OBJECT

@@ -250,17 +250,16 @@ bool TransferDBRecord::isValid() const
 
 bool operator ==(const TransferDBRecord &left, const TransferDBRecord &right)
 {
-    return left.transfer_id == right.transfer_id &&
-           left.transfer_type == right.transfer_type &&
-           left.status == right.status &&
-           left.progress == right.progress;
+    return left.transfer_id == right.transfer_id
+           && left.transfer_type == right.transfer_type
+           && left.status == right.status
+           && left.progress == right.progress;
 }
 
 bool operator !=(const TransferDBRecord &left, const TransferDBRecord &right)
 {
-    return left.transfer_id != right.transfer_id ||
-            left.transfer_type != right.transfer_type ||
-            left.status != right.status ||
-            left.progress != right.progress;
+    return left.transfer_id != right.transfer_id
+           || left.transfer_type != right.transfer_type
+           || left.status != right.status
+           || left.progress != right.progress;
 }
-

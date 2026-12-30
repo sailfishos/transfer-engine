@@ -31,7 +31,8 @@
 
 class CallbackInterfacePrivate;
 
-class CallbackInterface {
+class CallbackInterface
+{
 public:
     CallbackInterface();
     CallbackInterface(const QString &server, const QString &path, const QString &interface,
@@ -45,9 +46,11 @@ private:
 };
 
 class TransferEngineClientPrivate;
+
 class TransferEngineClient : public QObject
 {
     Q_OBJECT
+
 public:
     enum Status {
         TransferFinished = TransferEngineData::TransferFinished,

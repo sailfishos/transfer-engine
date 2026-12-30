@@ -945,7 +945,3 @@ MediaItem * DbManager::mediaItem(int key) const
     query.finish();
     return item;
 }
-
-
-
-
