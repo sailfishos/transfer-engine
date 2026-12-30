@@ -35,6 +35,7 @@
 
 class MediaTransferInterface;
 class TransferEnginePrivate;
+
 class TransferEngine : public QObject
 {
     Q_OBJECT
@@ -105,6 +106,5 @@ private:
     TransferEnginePrivate *d_ptr = nullptr;
     Q_DECLARE_PRIVATE(TransferEngine)
 };
-
 
 #endif // TRANSFERENGINE_H

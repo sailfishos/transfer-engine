@@ -25,6 +25,7 @@
 
 #ifndef SHARINGPLUGININFO_H
 #define SHARINGPLUGININFO_H
+
 #include <QObject>
 #include "sharingmethodinfo.h"
 

@@ -24,6 +24,7 @@
 
 #ifndef MEDIAITEM_H
 #define MEDIAITEM_H
+
 #include <QObject>
 #include <QUrl>
 

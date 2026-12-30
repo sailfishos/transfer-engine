@@ -24,6 +24,7 @@
 
 #ifndef MEDIATRANSFERINTERFACE_H
 #define MEDIATRANSFERINTERFACE_H
+
 #include <QObject>
 #include <QUrl>
 #include "transfertypes.h"

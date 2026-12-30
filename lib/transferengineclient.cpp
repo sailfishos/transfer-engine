@@ -27,7 +27,8 @@
 #include "transferengineinterface.h"
 
 
-class CallbackInterfacePrivate {
+class CallbackInterfacePrivate
+{
 public:
     CallbackInterfacePrivate()
     {
@@ -378,7 +379,6 @@ void TransferEngineClient::enableNotifications(bool enable)
     Q_D(TransferEngineClient);
     d->m_client->enableNotifications(enable);
 }
-
 
 /*!
     Private method for QML interface.

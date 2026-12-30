@@ -79,7 +79,7 @@ public:
 
 private:
     SharingMethodInfoPrivate *d_ptr = nullptr;
-    Q_DECLARE_PRIVATE(SharingMethodInfo);
+    Q_DECLARE_PRIVATE(SharingMethodInfo)
 };
 
 #endif // SHARINGMETHODINFO_H

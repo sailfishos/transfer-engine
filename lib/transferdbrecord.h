@@ -55,7 +55,6 @@ public:
     TransferDBRecord(const TransferDBRecord &other);
     ~TransferDBRecord();
 
-
     friend QDBusArgument &operator<<(QDBusArgument &argument, const TransferDBRecord &record);
     friend const QDBusArgument &operator>>(const QDBusArgument &argument, TransferDBRecord &record);
 
@@ -67,7 +66,6 @@ public:
 
     friend bool operator ==(const TransferDBRecord &left, const TransferDBRecord &right);
     friend bool operator !=(const TransferDBRecord &left, const TransferDBRecord &right);
-
 
 // TODO: Maybe this could use QVariantList internally to ease of pain of keeping thigs up to date
 //       when database structure / fields change
@@ -91,7 +89,5 @@ public:
 
 bool operator ==(const TransferDBRecord &left, const TransferDBRecord &right);
 bool operator !=(const TransferDBRecord &left, const TransferDBRecord &right);
-
-
 
 #endif // DBUSTYPES_H

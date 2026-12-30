@@ -23,13 +23,16 @@
  */
 
 #include "imageoperation.h"
+
 #include <QuillMetadata>
 
 #include <QFileInfo>
 #include <QtDebug>
 #include <QImageReader>
 #include <QSize>
+#include <QTransform>
 #include <QtCore/qmath.h>
+
 /*!
     \class ImageOperation
     \brief The ImageOperation class is a helper class to manipulate images.
@@ -156,7 +159,7 @@ QString ImageOperation::removeImageMetadata(const QString &sourceFile)
     The \a scaleFactor argument must be greater than 0 and less than 1. This function returns path to the
     scaled image. Note that if user doesn't specify \a targetFile the scaled image is stored under temp
     directory. Nothing guarantees that created file will remain in that diretory forewer so the caller is
-    reponsible of copying file for more permanent storing.
+    responsible of copying file for more permanent storing.
 
     Returns a path to the scaled image.
 
